@@ -87,7 +87,7 @@ class StudyProgressStore(context: Context) {
             .putString(StudyProgressCodec.KEY_FAILED, StudyProgressCodec.encodeIds(progress.failedIds))
             .putInt(StudyProgressCodec.KEY_BEST, progress.bestScorePercent.coerceIn(0, 100))
             .putString(StudyProgressCodec.KEY_BOOKMARKED, StudyProgressCodec.encodeIds(progress.bookmarkedIds))
-            .commit()
+            .apply()
     }
 
     companion object {

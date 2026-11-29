@@ -488,13 +488,21 @@ private val generalReviewQuestions = listOf(
     faithPointCatalog[38].questions[0]
 )
 
-fun faithPointTitle(pointId: Int): String =
-    if (pointId == 40) "Repaso general" else faithPointCatalog[pointId - 1].title
+fun faithPointTitle(pointId: Int): String = when (pointId) {
+    REVIEW_ID -> "Repaso general"
+    in 1..DOCTRINAL_POINTS -> faithPointCatalog[pointId - 1].title
+    else -> "Punto de fe"
+}
 
+/**
+ * Texto corto de respaldo para la lectura. La lectura completa vive en un
+ * solo lugar: el archivo de texto en assets/faith_points/point_NN.txt.
+ * Si el archivo falta, la pantalla de lectura avisa y muestra este resumen
+ * en vez de fallar en silencio.
+ */
 fun faithPointReading(pointId: Int): String? = when (pointId) {
-    1 -> FAITH_POINT_1_READING
-    40 -> "Este repaso recorre enseñanzas de los 39 Puntos de Fe: quién es Dios, cómo vivir la fe, las ordenanzas de la Iglesia y la esperanza en el reino de Cristo. Las preguntas se pueden contestar por sí mismas, sin haber leído antes una sección."
-    in 2..39 -> faithPointCatalog[pointId - 1].belief
+    REVIEW_ID -> "Este repaso recorre enseñanzas de los 39 Puntos de Fe: quién es Dios, cómo vivir la fe, las ordenanzas de la Iglesia y la esperanza en el reino de Cristo. Las preguntas se pueden contestar por sí mismas, sin haber leído antes una sección."
+    in 1..DOCTRINAL_POINTS -> faithPointCatalog[pointId - 1].belief
     else -> null
 }
 

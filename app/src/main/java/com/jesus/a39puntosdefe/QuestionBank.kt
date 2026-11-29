@@ -27,34 +27,6 @@ private fun q(
     correctIndex = correct.code - 'A'.code
 )
 
-val FAITH_POINT_1_READING = """
-Punto de Fe N.º 1: La Santa Biblia
-
-Creemos que la Santa Biblia, con sus divisiones del Antiguo y del Nuevo Testamento, es la Palabra de Dios, divinamente inspirada. Ninguna otra escritura ha sido inspirada de la misma manera. La Biblia es infalible en su enseñanza y contiene la voluntad y la revelación completas de Dios para la humanidad (2.ª Timoteo 3:16-17; 2.ª Pedro 1:19-21; Isaías 45:23; Hebreos 4:12; Mateo 24:35; Apocalipsis 22:18-19). Por medio de ella, Dios nos habla y nos muestra su voluntad.
-
-Los pueblos de la antigüedad escribieron normas legislativas, morales y religiosas. Con el tiempo, esos escritos se tradujeron y quedaron registrados en libros que hoy se consideran sagrados. Sin embargo, creemos que no tienen la inspiración del Dios de Israel. La Biblia presenta pruebas de que es la verdadera Palabra de Dios y es infalible, como Dios mismo (Números 23:19).
-
-La palabra griega biblion significa «libro» y biblia, «libros». Se dice que, en el siglo IV, el clérigo Jerónimo llamó «Biblioteca Divina» al conjunto de libros sagrados. Este nombre concuerda con la palabra Biblia, pues la Biblia reúne sesenta y seis libros.
-
-La Biblia se designa con varios nombres: «las Escrituras» (Juan 5:39), «las Sagradas Escrituras» (2.ª Timoteo 3:15), «la Palabra de Dios» (Romanos 3:2) y «la Palabra de Jehová» (Isaías 28:13). La palabra Biblia ayuda a reconocer este conjunto de libros, aunque no aparece en el texto de la Sagrada Escritura. Juan Crisóstomo (344-407), patriarca de Constantinopla, introdujo el uso común de la palabra Biblia para designar los Libros Sagrados.
-
-La Biblia se divide en dos partes: el Antiguo Testamento, que contiene 39 libros, y el Nuevo Testamento, que contiene 27. En total, son 66 libros. El Antiguo Testamento se escribió en hebreo, aunque algunos pasajes se escribieron en arameo: Jeremías 10:11, Daniel 2:4-7 y Esdras 4:8-6:18 y 7:12-26. Salvo algunas palabras y oraciones en arameo, el Nuevo Testamento se escribió en griego, idioma común en la época.
-
-Alrededor del año 132 a. C., los judíos dividieron los 39 libros escritos en hebreo en tres partes: la Ley o Torá, los Profetas o Nevi'im y las Escrituras Sagradas o Ketuvim.
-
-La Ley comprende los cinco libros de Moisés: Génesis, Éxodo, Levítico, Números y Deuteronomio.
-
-La sección de los Profetas se divide en tres partes. Los Anteriores, también llamados Nevi'im Rishonim, incluyen Josué, Jueces, 1.º y 2.º de Samuel y 1.º y 2.º de Reyes. Los Posteriores, llamados Nevi'im Ajarónim, incluyen Isaías, Jeremías y Ezequiel. En un solo rollo se reúnen los doce Profetas Menores: Oseas, Joel, Amós, Abdías, Jonás, Miqueas, Nahum, Habacuc, Sofonías, Hageo, Zacarías y Malaquías.
-
-Las Escrituras Sagradas o Ketuvim contienen trece libros. Los tres primeros, llamados «la Verdad», son Salmos, Proverbios y Job. A los cinco siguientes se les llama «Rollos» o Megillot: Cantares, Rut, Lamentaciones, Eclesiastés y Ester. El último grupo incluye Daniel, Esdras, Nehemías y 1.º y 2.º de Crónicas.
-
-A esta división se refería Jesucristo cuando dijo: «Era necesario que se cumpliesen todas las cosas que están escritas de mí en la ley de Moisés, y en los profetas y en los salmos» (Lucas 24:44).
-
-La Biblia fue inspirada por Dios por medio del Espíritu Santo, quien guio a hombres elegidos por el Altísimo en diferentes épocas (2.ª Pedro 1:21). No hay contradicción entre sus libros: creemos que una sola mente divina inspiró su enseñanza. Por eso, su mensaje mantiene continuidad a través de las épocas.
-
-Estos son algunos motivos por los que creemos que la Biblia es la verdadera, única y auténtica Palabra de Dios. Ella fortalece nuestra fe, nos amonesta y nos instruye en todos los aspectos de la vida. Es la voluntad de Dios, a la que debemos sujetarnos si queremos heredar la vida eterna.
-""".trimIndent()
-
 val faithPoint1Questions: List<QuizQuestion> = listOf(
     q(
         "¿Cómo definimos la Santa Biblia?",

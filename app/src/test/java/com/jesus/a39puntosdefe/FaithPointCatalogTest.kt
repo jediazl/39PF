@@ -3,6 +3,7 @@ package com.jesus.a39puntosdefe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,6 +71,18 @@ class FaithPointCatalogTest {
         assertTrue(questionsForFaithPoint(40).size >= expectedQuestionCount(40))
         assertEquals(expectedQuestionCount(40), prepareQuizQuestions(40, seed = 18).size)
         assertTrue(prepareQuizQuestions(40).all { question -> question.options.any { it.id == question.correctId } })
+    }
+
+    @Test
+    fun titleLookupNeverCrashesOutsideOneToForty() {
+        assertEquals("Palabra de Dios", faithPointTitle(1))
+        assertEquals("Festividades Divinas", faithPointTitle(39))
+        assertEquals("Repaso general", faithPointTitle(40))
+        assertEquals("Punto de fe", faithPointTitle(0))
+        assertEquals("Punto de fe", faithPointTitle(-1))
+        assertEquals("Punto de fe", faithPointTitle(41))
+        assertNull(faithPointReading(0))
+        assertNull(faithPointReading(41))
     }
 
     @Test

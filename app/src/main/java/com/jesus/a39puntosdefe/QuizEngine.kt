@@ -25,53 +25,94 @@ data class CompetitionOutcome(
         get() = competitionPercentage(correctAnswers, attemptedQuestions)
 }
 
+/**
+ * Estado de una ronda de competencia. Es la única fuente de verdad de la
+ * ronda: la UI lo observa y lo avanza, nunca lleva su propio índice,
+ * puntaje, contador de errores ni temporizador.
+ *
+ * Reglas (las mismas que muestra la UI):
+ * - Cada pregunta tiene el tiempo que devuelve [competitionSecondsFor].
+ * - Responder bien avanza a la siguiente pregunta; responder mal o agotar el
+ *   tiempo cuenta un error.
+ * - Con [MAX_COMPETITION_ERRORS] errores la ronda termina.
+ * - [answer] solo registra la respuesta; la UI muestra la retroalimentación
+ *   y [advance] pasa a la siguiente pregunta. Así la pregunta contestada
+ *   sigue visible mientras se muestra si fue correcta o no.
+ */
 data class CompetitionRoundState(
     val currentQuestion: Int = 0,
     val correctAnswers: Int = 0,
+    val wrongAnswers: Int = 0,
     val secondsRemaining: Int = COMPETITION_SECONDS,
+    val answeredCorrectly: Boolean? = null,
     val outcome: CompetitionOutcome? = null
 ) {
     fun answer(
         isCorrect: Boolean,
-        totalQuestions: Int,
-        nextQuestionSeconds: Int = COMPETITION_SECONDS
+        totalQuestions: Int
     ): CompetitionRoundState {
-        if (outcome != null || totalQuestions <= 0) return this
+        if (outcome != null || answeredCorrectly != null || totalQuestions <= 0) return this
         val attempted = currentQuestion + 1
-        if (!isCorrect) {
-            return copy(outcome = CompetitionOutcome(correctAnswers, attempted, timedOut = false))
+        if (isCorrect) {
+            val nextCorrect = correctAnswers + 1
+            return if (currentQuestion >= totalQuestions - 1) {
+                copy(
+                    correctAnswers = nextCorrect,
+                    answeredCorrectly = true,
+                    outcome = CompetitionOutcome(
+                        correctAnswers = nextCorrect,
+                        attemptedQuestions = attempted,
+                        timedOut = false,
+                        completedAllQuestions = true
+                    )
+                )
+            } else {
+                copy(correctAnswers = nextCorrect, answeredCorrectly = true)
+            }
         }
 
-        val nextCorrect = correctAnswers + 1
-        return if (currentQuestion >= totalQuestions - 1) {
+        val nextWrong = wrongAnswers + 1
+        return if (nextWrong >= MAX_COMPETITION_ERRORS || currentQuestion >= totalQuestions - 1) {
             copy(
-                correctAnswers = nextCorrect,
-                outcome = CompetitionOutcome(
-                    correctAnswers = nextCorrect,
-                    attemptedQuestions = attempted,
-                    timedOut = false,
-                    completedAllQuestions = true
-                )
+                wrongAnswers = nextWrong,
+                answeredCorrectly = false,
+                outcome = CompetitionOutcome(correctAnswers, attempted, timedOut = false)
             )
         } else {
-            copy(
-                currentQuestion = currentQuestion + 1,
-                correctAnswers = nextCorrect,
-                secondsRemaining = nextQuestionSeconds.coerceAtLeast(COMPETITION_SECONDS)
-            )
+            copy(wrongAnswers = nextWrong, answeredCorrectly = false)
         }
     }
 
-    fun tick(): CompetitionRoundState {
-        if (outcome != null || secondsRemaining <= 0) return this
+    /** Pasa a la siguiente pregunta después de mostrar la retroalimentación. */
+    fun advance(nextQuestionSeconds: Int = COMPETITION_SECONDS): CompetitionRoundState {
+        if (outcome != null || answeredCorrectly == null) return this
+        return copy(
+            currentQuestion = currentQuestion + 1,
+            answeredCorrectly = null,
+            secondsRemaining = nextQuestionSeconds.coerceAtLeast(COMPETITION_SECONDS)
+        )
+    }
+
+    /**
+     * Descuenta un segundo. Al llegar a cero, el tiempo agotado cuenta como
+     * un error (igual que una respuesta incorrecta) y la ronda termina si
+     * era el último error permitido o la última pregunta.
+     */
+    fun tick(totalQuestions: Int): CompetitionRoundState {
+        if (outcome != null || answeredCorrectly != null || secondsRemaining <= 0 || totalQuestions <= 0) return this
         val remaining = secondsRemaining - 1
-        return if (remaining == 0) {
+        if (remaining > 0) return copy(secondsRemaining = remaining)
+        val nextWrong = wrongAnswers + 1
+        val attempted = currentQuestion + 1
+        return if (nextWrong >= MAX_COMPETITION_ERRORS || currentQuestion >= totalQuestions - 1) {
             copy(
                 secondsRemaining = 0,
-                outcome = CompetitionOutcome(correctAnswers, currentQuestion + 1, timedOut = true)
+                wrongAnswers = nextWrong,
+                answeredCorrectly = false,
+                outcome = CompetitionOutcome(correctAnswers, attempted, timedOut = true)
             )
         } else {
-            copy(secondsRemaining = remaining)
+            copy(secondsRemaining = 0, wrongAnswers = nextWrong, answeredCorrectly = false)
         }
     }
 }
@@ -81,7 +122,13 @@ val CompetitionRoundStateSaver: Saver<CompetitionRoundState, Any> = listSaver(
         listOf(
             state.currentQuestion,
             state.correctAnswers,
+            state.wrongAnswers,
             state.secondsRemaining,
+            when (state.answeredCorrectly) {
+                true -> 1
+                false -> 0
+                null -> -1
+            },
             state.outcome?.correctAnswers ?: -1,
             state.outcome?.attemptedQuestions ?: 0,
             state.outcome?.timedOut ?: false,
@@ -89,22 +136,37 @@ val CompetitionRoundStateSaver: Saver<CompetitionRoundState, Any> = listSaver(
         )
     },
     restore = { values ->
-        val outcomeCorrect = values[3] as Int
-        CompetitionRoundState(
-            currentQuestion = values[0] as Int,
-            correctAnswers = values[1] as Int,
-            secondsRemaining = (values[2] as Int).coerceAtLeast(COMPETITION_SECONDS),
-            outcome = if (outcomeCorrect < 0) null else CompetitionOutcome(
-                correctAnswers = outcomeCorrect,
-                attemptedQuestions = values[4] as Int,
-                timedOut = values[5] as Boolean,
-                completedAllQuestions = values[6] as Boolean
+        if (values.size < 9) {
+            // Estado guardado por una versión anterior del estado de ronda.
+            CompetitionRoundState()
+        } else {
+            val outcomeCorrect = values[5] as Int
+            val answeredCode = values[4] as Int
+            CompetitionRoundState(
+                currentQuestion = values[0] as Int,
+                correctAnswers = values[1] as Int,
+                wrongAnswers = values[2] as Int,
+                secondsRemaining = (values[3] as Int).coerceIn(0, 45),
+                answeredCorrectly = when (answeredCode) {
+                    1 -> true
+                    0 -> false
+                    else -> null
+                },
+                outcome = if (outcomeCorrect < 0) null else CompetitionOutcome(
+                    correctAnswers = outcomeCorrect,
+                    attemptedQuestions = values[6] as Int,
+                    timedOut = values[7] as Boolean,
+                    completedAllQuestions = values[8] as Boolean
+                )
             )
-        )
+        }
     }
 )
 
 const val COMPETITION_SECONDS = 15
+
+/** Número de errores que termina una ronda de competencia. */
+const val MAX_COMPETITION_ERRORS = 2
 
 /** Gives longer questions and answer choices extra reading time. */
 fun competitionSecondsFor(question: DisplayQuestion): Int {

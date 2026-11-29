@@ -1,5 +1,9 @@
 package com.jesus.a39puntosdefe
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -79,6 +83,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -190,7 +195,7 @@ private fun AppRoot() {
                 ) {
                     Surface(color = FaithBlue, shape = CircleShape, modifier = Modifier.size(40.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("✦", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                            Icon(painter = painterResource(R.drawable.ic_star), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
                         }
                     }
                     Column {
@@ -336,7 +341,7 @@ private fun BottomTabs(selectedTab: Int, onTabSelected: (Int) -> Unit) {
             .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        listOf("⌂" to "Inicio", "▤" to "Estudio").forEachIndexed { index, tab ->
+        listOf(R.drawable.ic_home to "Inicio", R.drawable.ic_book to "Estudio").forEachIndexed { index, tab ->
             val selected = selectedTab == index
             val bg by animateColorAsState(
                 targetValue = if (selected) FaithBlue else MaterialTheme.colorScheme.surfaceVariant,
@@ -353,10 +358,11 @@ private fun BottomTabs(selectedTab: Int, onTabSelected: (Int) -> Unit) {
             ) {
                 Row(
                     modifier = Modifier.padding(vertical = 14.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(tab.first + "  " + tab.second, color = fg, style = MaterialTheme.typography.labelLarge)
+                    Icon(painter = painterResource(tab.first), contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
+                    Text(tab.second, color = fg, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -378,11 +384,11 @@ private fun HomeScreen(
     val spotlightBelief = faithPointContent(spotlightId)?.belief ?: ""
 
     val rankTitle = when {
-        passedCount >= 39 -> "🏆 Maestro de los 39 Puntos de Fe"
-        passedCount >= 25 -> "⭐ Discípulo Avanzado"
-        passedCount >= 10 -> "📖 Estudioso de las Doctrinas"
-        passedCount >= 1 -> "🌱 Caminante de la Fe"
-        else -> "🚀 Iniciando el Camino"
+        passedCount >= 39 -> "Maestro de los 39 Puntos de Fe"
+        passedCount >= 25 -> "Discípulo Avanzado"
+        passedCount >= 10 -> "Estudioso de las Doctrinas"
+        passedCount >= 1 -> "Caminante de la Fe"
+        else -> "Iniciando el Camino"
     }
 
     Column(
@@ -399,7 +405,7 @@ private fun HomeScreen(
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("¿Cómo funciona?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("1. Elige un punto de fe de la biblioteca o guárdalo en favoritos ⭐.", style = MaterialTheme.typography.bodyMedium)
+                Text("1. Elige un punto de fe de la biblioteca o guárdalo en favoritos.", style = MaterialTheme.typography.bodyMedium)
                 Text("2. Lee o escucha la enseñanza. También puedes responder su cuestionario.", style = MaterialTheme.typography.bodyMedium)
                 Text("3. Consulta tu avance cuando quieras. En el reto, dos errores terminan la partida y al final verás tu puntaje.", style = MaterialTheme.typography.bodyMedium)
             }
@@ -437,7 +443,7 @@ private fun HomeScreen(
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                 ) {
-                    Text("Comenzar estudio  →", fontWeight = FontWeight.Bold)
+                    Text("Comenzar estudio", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -459,7 +465,7 @@ private fun HomeScreen(
                 }
                 Text(spotlightTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(spotlightBelief, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Toca para leer y estudiar →", color = FaithBlue, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Toca para leer y estudiar", color = FaithBlue, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -487,7 +493,10 @@ private fun CompetitionEntryCard(onStart: () -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Text("⚡  RETO DE LOS 39 PUNTOS", color = FaithAmber, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painter = painterResource(R.drawable.ic_bolt), contentDescription = null, tint = FaithAmber, modifier = Modifier.size(18.dp))
+                Text("RETO DE LOS 39 PUNTOS", color = FaithAmber, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            }
             Text("Modo competencia", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
                 "Responde preguntas de los 39 puntos. Tienes al menos 15 segundos por pregunta; dos errores terminan el reto y verás tu puntaje.",
@@ -499,7 +508,7 @@ private fun CompetitionEntryCard(onStart: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = FaithBlue),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 11.dp)
             ) {
-                Text("Iniciar competencia  →", fontWeight = FontWeight.Bold)
+                Text("Iniciar competencia", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -606,17 +615,17 @@ private fun FaithPointsScreen(
                 FilterChip(
                     selected = filterMode == 1,
                     onClick = { filterMode = 1 },
-                    label = { Text("Favoritos ⭐ (${bookmarkedPoints.size})") }
+                    label = { Text("Favoritos (${bookmarkedPoints.size})") }
                 )
                 FilterChip(
                     selected = filterMode == 2,
                     onClick = { filterMode = 2 },
-                    label = { Text("Aprobados ✓ (${passedPoints.size})") }
+                    label = { Text("Aprobados (${passedPoints.size})") }
                 )
                 FilterChip(
                     selected = filterMode == 3,
                     onClick = { filterMode = 3 },
-                    label = { Text("A repasar 🔄 (${failedPoints.size})") }
+                    label = { Text("A repasar (${failedPoints.size})") }
                 )
             }
         }
@@ -684,7 +693,11 @@ private fun FaithPointCard(
                     modifier = Modifier.size(44.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(if (isReview) "✦" else pointId.toString().padStart(2, '0'), color = if (isReview) FaithAmber else FaithBlue, fontWeight = FontWeight.Bold)
+                        if (isReview) {
+                            Icon(painter = painterResource(R.drawable.ic_star), contentDescription = null, tint = FaithAmber, modifier = Modifier.size(20.dp))
+                        } else {
+                            Text(pointId.toString().padStart(2, '0'), color = FaithBlue, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -699,9 +712,14 @@ private fun FaithPointCard(
                     onClick = onToggleBookmark,
                     modifier = Modifier.size(36.dp).semantics { contentDescription = if (bookmarked) "Quitar de favoritos" else "Guardar en favoritos" }
                 ) {
-                    Text(if (bookmarked) "★" else "☆", color = if (bookmarked) FaithAmber else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+                    Icon(
+                        painter = painterResource(if (bookmarked) R.drawable.ic_star else R.drawable.ic_star_outline),
+                        contentDescription = null,
+                        tint = if (bookmarked) FaithAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
-                if (passed) Text("✓", color = FaithGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                if (passed) Icon(painter = painterResource(R.drawable.ic_check), contentDescription = "Aprobado", tint = FaithGreen, modifier = Modifier.size(24.dp))
             }
             Text(
                 belief,
@@ -726,6 +744,27 @@ private fun FaithPointCard(
     }
 }
 
+/** Resultado de cargar la lectura de un punto. */
+private data class ReadingLoad(val text: String, val assetMissing: Boolean)
+
+/**
+ * Carga el texto completo del punto desde assets. Si el archivo falta o está
+ * vacío, devuelve el resumen disponible y marca [ReadingLoad.assetMissing]
+ * para que la pantalla lo avise en vez de sustituirlo en silencio.
+ * El repaso general (id 40) no tiene archivo: su texto es el resumen.
+ */
+private fun loadReadingText(context: Context, pointId: Int): ReadingLoad {
+    if (pointId !in 1..DOCTRINAL_POINTS) {
+        return ReadingLoad(faithPointReading(pointId).orEmpty(), assetMissing = false)
+    }
+    val assetName = "faith_points/point_${pointId.toString().padStart(2, '0')}.txt"
+    val assetText = runCatching {
+        context.assets.open(assetName).bufferedReader().use { it.readText() }
+    }.getOrNull()
+    if (!assetText.isNullOrBlank()) return ReadingLoad(assetText, assetMissing = false)
+    return ReadingLoad(faithPointReading(pointId).orEmpty(), assetMissing = true)
+}
+
 @Composable
 private fun ReadingScreen(
     pointId: Int,
@@ -736,18 +775,34 @@ private fun ReadingScreen(
 ) {
     val content = faithPointContent(pointId)
     val context = LocalContext.current
-    val reading = remember(pointId) {
-        val assetName = "faith_points/point_${pointId.toString().padStart(2, '0')}.txt"
-        runCatching {
-            context.assets.open(assetName).bufferedReader().use { it.readText() }
-        }.getOrNull() ?: faithPointReading(pointId).orEmpty()
-    }
+    val readingLoad = remember(pointId) { loadReadingText(context, pointId) }
+    val reading = readingLoad.text
     val sourceUrl = if (pointId in 1..DOCTRINAL_POINTS) {
         "$FAITH_SOURCE_URL?punto=$pointId#indice"
     } else {
         "$FAITH_SOURCE_URL#indice"
     }
     val uriHandler = LocalUriHandler.current
+    var sourceLinkMessage by rememberSaveable(pointId) { mutableStateOf<String?>(null) }
+
+    fun openSourceLink() {
+        val online = runCatching {
+            val connectivityManager =
+                context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val capabilities = connectivityManager?.getNetworkCapabilities(connectivityManager.activeNetwork)
+            capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        }.getOrNull()
+        if (online == false) {
+            sourceLinkMessage = "Sin conexión a internet. Revisa tu conexión e inténtalo de nuevo."
+            return
+        }
+        try {
+            uriHandler.openUri(sourceUrl)
+            sourceLinkMessage = null
+        } catch (_: ActivityNotFoundException) {
+            sourceLinkMessage = "No hay un navegador disponible en este dispositivo para abrir el enlace."
+        }
+    }
     var readingFontSize by rememberSaveable(pointId) { mutableIntStateOf(20) }
     var speechReady by remember(pointId) { mutableStateOf(false) }
     var speechFailed by remember(pointId) { mutableStateOf(false) }
@@ -799,19 +854,31 @@ private fun ReadingScreen(
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
-                Text("←  Volver a los puntos", color = FaithBlue, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = null, tint = FaithBlue, modifier = Modifier.size(18.dp))
+                    Text("Volver a los puntos", color = FaithBlue, fontWeight = FontWeight.SemiBold)
+                }
             }
             IconButton(
                 onClick = onToggleBookmark,
                 modifier = Modifier.semantics { contentDescription = if (isBookmarked) "Quitar de favoritos" else "Guardar en favoritos" }
             ) {
-                Text(if (isBookmarked) "★" else "☆", color = if (isBookmarked) FaithAmber else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    painter = painterResource(if (isBookmarked) R.drawable.ic_star else R.drawable.ic_star_outline),
+                    contentDescription = null,
+                    tint = if (isBookmarked) FaithAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Surface(color = FaithBlue.copy(alpha = 0.12f), shape = CircleShape, modifier = Modifier.size(42.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(if (pointId == REVIEW_ID) "✦" else pointId.toString().padStart(2, '0'), color = FaithBlue, fontWeight = FontWeight.Bold)
+                    if (pointId == REVIEW_ID) {
+                        Icon(painter = painterResource(R.drawable.ic_star), contentDescription = null, tint = FaithBlue, modifier = Modifier.size(20.dp))
+                    } else {
+                        Text(pointId.toString().padStart(2, '0'), color = FaithBlue, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -833,6 +900,17 @@ private fun ReadingScreen(
                             textAlign = TextAlign.Justify
                         )
                     }
+                }
+            }
+            if (readingLoad.assetMissing) {
+                Card(colors = CardDefaults.cardColors(containerColor = FaithRed.copy(alpha = 0.12f))) {
+                    Text(
+                        "No se pudo cargar el texto completo de este punto. Se muestra el resumen disponible.",
+                        color = FaithRed,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
@@ -908,12 +986,24 @@ private fun ReadingScreen(
                     Text("Puedes responderlo directamente; cada pregunta incluye el tema necesario para entenderla sin volver a esta lectura.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            TextButton(onClick = { uriHandler.openUri(sourceUrl) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Consultar fuente: Iglesia de Dios (Israelita) ↗", color = FaithBlue)
+            TextButton(onClick = ::openSourceLink, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_open_in_new), contentDescription = null, tint = FaithBlue, modifier = Modifier.size(18.dp))
+                    Text("Consultar fuente: Iglesia de Dios (Israelita)", color = FaithBlue)
+                }
+            }
+            sourceLinkMessage?.let { message ->
+                Text(
+                    message,
+                    color = FaithRed,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
             }
         }
         Button(onClick = onStartQuiz, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 14.dp)) {
-            Text("Ir al cuestionario  →", fontWeight = FontWeight.Bold)
+            Text("Ir al cuestionario", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -930,7 +1020,10 @@ private fun QuizModeScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 0.dp)) {
-            Text("←  Volver", color = FaithBlue, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = null, tint = FaithBlue, modifier = Modifier.size(18.dp))
+                Text("Volver", color = FaithBlue, fontWeight = FontWeight.SemiBold)
+            }
         }
         Text("Modo de Cuestionario", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -955,7 +1048,7 @@ private fun QuizModeScreen(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp)
         ) {
-            Text("Comenzar cuestionario  →", fontWeight = FontWeight.Bold)
+            Text("Comenzar cuestionario", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -980,7 +1073,7 @@ private fun DifficultyCard(
                 if (selected) {
                     Surface(color = FaithBlue, shape = CircleShape, modifier = Modifier.size(24.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("✓", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Icon(painter = painterResource(R.drawable.ic_check), contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                         }
                     }
                 }
@@ -998,82 +1091,68 @@ private fun CompetitionScreen(
     onFinish: (Int) -> Unit
 ) {
     val questions = remember(seed) { buildCompetitionQuestionPool(seed) }
-    var currentIndex by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
-    var wrongAnswers by remember { mutableIntStateOf(0) }
-    var attemptedQuestions by remember { mutableIntStateOf(0) }
-    var selectedOptionId by remember { mutableStateOf<String?>(null) }
-    var isAnswerCorrect by remember { mutableStateOf<Boolean?>(null) }
-    var remainingSeconds by remember { mutableIntStateOf(15) }
-    var isFinished by remember { mutableStateOf(false) }
+    val totalQuestions = questions.size
+    // La duración de cada pregunta sale de competitionSecondsFor(): el mismo
+    // cálculo que usa el motor de la ronda. No hay un segundo temporizador.
+    val initialSeconds = remember(seed) {
+        questions.firstOrNull()?.question?.let(::competitionSecondsFor) ?: COMPETITION_SECONDS
+    }
+    // Con la semilla como clave, al repetir el reto el índice, el puntaje y
+    // los errores vuelven a cero en vez de conservar la ronda anterior.
+    var round by rememberSaveable(seed, stateSaver = CompetitionRoundStateSaver) {
+        mutableStateOf(CompetitionRoundState(secondsRemaining = initialSeconds))
+    }
+    var selectedOptionId by rememberSaveable(seed) { mutableStateOf<String?>(null) }
 
-    val currentComp = questions.getOrNull(currentIndex)
+    val currentComp = questions.getOrNull(round.currentQuestion)
     val currentQuestion = currentComp?.question
 
-    LaunchedEffect(currentIndex, isFinished) {
-        if (isFinished || currentComp == null || currentQuestion == null) return@LaunchedEffect
-        remainingSeconds = 15
-        while (remainingSeconds > 0 && selectedOptionId == null) {
+    // Un solo temporizador: cada segundo descuenta en el estado de la ronda.
+    LaunchedEffect(round.currentQuestion, round.answeredCorrectly, round.outcome) {
+        while (round.secondsRemaining > 0 && round.answeredCorrectly == null && round.outcome == null) {
             delay(1000L)
-            remainingSeconds--
-        }
-        if (selectedOptionId == null && !isFinished) {
-            attemptedQuestions++
-            wrongAnswers++
-            selectedOptionId = "TIMEOUT"
-            isAnswerCorrect = false
-            delay(1500L)
-            if (wrongAnswers >= 2 || currentIndex + 1 >= questions.size) {
-                isFinished = true
-            } else {
-                currentIndex++
-                selectedOptionId = null
-                isAnswerCorrect = null
-            }
+            round = round.tick(totalQuestions)
         }
     }
 
-    LaunchedEffect(currentIndex, selectedOptionId, isFinished) {
-        if (isFinished || selectedOptionId == null || selectedOptionId == "TIMEOUT" ||
-            isAnswerCorrect != false || wrongAnswers < 2
-        ) return@LaunchedEffect
-        delay(1500L)
-        isFinished = true
+    LaunchedEffect(round.outcome) {
+        round.outcome?.let { onFinish(it.percentage) }
     }
 
-    LaunchedEffect(isFinished, score, attemptedQuestions) {
-        if (isFinished) {
-            val percentage = competitionPercentage(score, attemptedQuestions)
-            onFinish(percentage)
-        }
-    }
-
-    if (isFinished || currentComp == null || currentQuestion == null) {
+    if (round.outcome != null || currentComp == null || currentQuestion == null) {
         CompetitionResultScreen(
-            score = score,
-            attempted = attemptedQuestions,
+            score = round.correctAnswers,
+            attempted = round.outcome?.attemptedQuestions ?: 0,
             onHome = onHome,
             onReplay = onReplay
         )
         return
     }
 
+    val timedOut = round.answeredCorrectly == false && round.secondsRemaining == 0
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onHome, contentPadding = PaddingValues(0.dp)) {
-                Text("✕  Salir del reto", color = FaithRed, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_close), contentDescription = null, tint = FaithRed, modifier = Modifier.size(18.dp))
+                    Text("Salir del reto", color = FaithRed, fontWeight = FontWeight.SemiBold)
+                }
             }
-            Surface(color = if (wrongAnswers == 0) FaithGreen.copy(alpha = 0.14f) else FaithRed.copy(alpha = 0.14f), shape = MaterialTheme.shapes.large) {
-                Text("Errores: $wrongAnswers / 2", color = if (wrongAnswers == 0) FaithGreen else FaithRed, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontWeight = FontWeight.Bold)
+            Surface(color = if (round.wrongAnswers == 0) FaithGreen.copy(alpha = 0.14f) else FaithRed.copy(alpha = 0.14f), shape = MaterialTheme.shapes.large) {
+                Text("Errores: ${round.wrongAnswers} / $MAX_COMPETITION_ERRORS", color = if (round.wrongAnswers == 0) FaithGreen else FaithRed, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontWeight = FontWeight.Bold)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text("Punto de Fe N.º ${currentComp.pointId} · ${currentComp.difficulty}", style = MaterialTheme.typography.labelLarge, color = FaithBlue)
             Surface(
-                color = if (remainingSeconds <= 5) FaithRed.copy(alpha = 0.15f) else FaithAmber.copy(alpha = 0.18f),
+                color = if (round.secondsRemaining <= 5) FaithRed.copy(alpha = 0.15f) else FaithAmber.copy(alpha = 0.18f),
                 shape = CircleShape
             ) {
-                Text("⏱  ${remainingSeconds}s", color = if (remainingSeconds <= 5) FaithRed else FaithAmber, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_schedule), contentDescription = null, tint = if (round.secondsRemaining <= 5) FaithRed else FaithAmber, modifier = Modifier.size(16.dp))
+                    Text("${round.secondsRemaining}s", color = if (round.secondsRemaining <= 5) FaithRed else FaithAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
 
@@ -1092,13 +1171,13 @@ private fun CompetitionScreen(
         }
 
         LinearProgressIndicator(
-            progress = { (currentIndex + 1).toFloat() / questions.size.coerceAtLeast(1).toFloat() },
+            progress = { (round.currentQuestion + 1).toFloat() / totalQuestions.coerceAtLeast(1).toFloat() },
             modifier = Modifier.fillMaxWidth(),
             color = FaithBlue
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Pregunta ${currentIndex + 1} de ${questions.size}", style = MaterialTheme.typography.labelLarge)
-            Text("Aciertos: $score", style = MaterialTheme.typography.labelLarge, color = FaithGreen, fontWeight = FontWeight.Bold)
+            Text("Pregunta ${round.currentQuestion + 1} de $totalQuestions", style = MaterialTheme.typography.labelLarge)
+            Text("Aciertos: ${round.correctAnswers}", style = MaterialTheme.typography.labelLarge, color = FaithGreen, fontWeight = FontWeight.Bold)
         }
 
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1113,10 +1192,7 @@ private fun CompetitionScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable(enabled = selectedOptionId == null) {
                         selectedOptionId = option.id
-                        val correct = option.id == currentQuestion.correctId
-                        isAnswerCorrect = correct
-                        attemptedQuestions++
-                        if (correct) score++ else wrongAnswers++
+                        round = round.answer(option.id == currentQuestion.correctId, totalQuestions)
                     },
                     colors = CardDefaults.cardColors(containerColor = containerColor),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -1141,32 +1217,28 @@ private fun CompetitionScreen(
             }
         }
 
-        if (selectedOptionId != null) {
-            if (wrongAnswers >= 2 && isAnswerCorrect == false) {
+        if (round.answeredCorrectly != null) {
+            if (timedOut) {
                 Text(
-                    "Acumulaste dos errores. El reto ha terminado.",
+                    "Se acabó el tiempo para esta pregunta.",
                     color = FaithRed,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-            } else {
-                Button(
-                    onClick = {
-                        if (currentIndex + 1 < questions.size) {
-                            currentIndex++
-                            selectedOptionId = null
-                            isAnswerCorrect = null
-                        } else {
-                            isFinished = true
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 12.dp)
-                ) {
-                    Text("Siguiente pregunta  →", fontWeight = FontWeight.Bold)
-                }
+            }
+            Button(
+                onClick = {
+                    val nextSeconds = questions.getOrNull(round.currentQuestion + 1)
+                        ?.question?.let(::competitionSecondsFor) ?: COMPETITION_SECONDS
+                    round = round.advance(nextSeconds)
+                    selectedOptionId = null
+                },
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = 12.dp)
+            ) {
+                Text("Siguiente pregunta", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1239,11 +1311,14 @@ private fun QuizScreen(
     val questions = remember(pointId, difficulty, sessionId) {
         prepareQuizQuestions(pointId, seed = sessionId * 31, difficulty = difficulty)
     }
-    var currentIndex by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
-    var selectedOptionId by remember { mutableStateOf<String?>(null) }
-    var isAnswerCorrect by remember { mutableStateOf<Boolean?>(null) }
-    var isFinished by remember { mutableStateOf(false) }
+    // Con punto, dificultad y sesión como claves, al reintentar el
+    // cuestionario el índice y el puntaje vuelven a cero en vez de conservar
+    // los de la sesión anterior.
+    var currentIndex by remember(pointId, difficulty, sessionId) { mutableIntStateOf(0) }
+    var score by remember(pointId, difficulty, sessionId) { mutableIntStateOf(0) }
+    var selectedOptionId by remember(pointId, difficulty, sessionId) { mutableStateOf<String?>(null) }
+    var isAnswerCorrect by remember(pointId, difficulty, sessionId) { mutableStateOf<Boolean?>(null) }
+    var isFinished by remember(pointId, difficulty, sessionId) { mutableStateOf(false) }
     val currentQuestion = questions.getOrNull(currentIndex)
 
     if (isFinished || currentQuestion == null) {
@@ -1255,7 +1330,12 @@ private fun QuizScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onQuit, contentPadding = PaddingValues(0.dp)) { Text("✕  Salir", color = FaithRed, fontWeight = FontWeight.SemiBold) }
+            TextButton(onClick = onQuit, contentPadding = PaddingValues(0.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_close), contentDescription = null, tint = FaithRed, modifier = Modifier.size(18.dp))
+                    Text("Salir", color = FaithRed, fontWeight = FontWeight.SemiBold)
+                }
+            }
             Surface(color = FaithBlue.copy(alpha = 0.12f), shape = MaterialTheme.shapes.large) {
                 Text("Pregunta ${currentIndex + 1} / ${questions.size}", color = FaithBlue, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontWeight = FontWeight.Bold)
             }
@@ -1310,7 +1390,7 @@ private fun QuizScreen(
                     isAnswerCorrect = null
                 } else isFinished = true
             }, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 12.dp)) {
-                Text("Siguiente pregunta  →", fontWeight = FontWeight.Bold)
+                Text("Siguiente pregunta", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1335,7 +1415,14 @@ private fun QuizResultScreen(
     }
     Column(modifier = Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = (if (passed) FaithGreen else FaithRed).copy(alpha = 0.15f), shape = CircleShape, modifier = Modifier.size(80.dp)) {
-            Box(contentAlignment = Alignment.Center) { Text(if (passed) "✓" else "✕", color = if (passed) FaithGreen else FaithRed, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold) }
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(if (passed) R.drawable.ic_check else R.drawable.ic_close),
+                    contentDescription = if (passed) "Aprobado" else "No aprobado",
+                    tint = if (passed) FaithGreen else FaithRed,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
