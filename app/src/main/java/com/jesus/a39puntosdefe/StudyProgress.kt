@@ -63,6 +63,7 @@ fun StudyProgress.withQuizResult(pointId: Int, passed: Boolean, scorePercent: In
 }
 
 fun StudyProgress.withBookmarkToggle(pointId: Int): StudyProgress {
+    if (pointId !in 1..DOCTRINAL_POINTS) return this
     val nextBookmarks = if (pointId in bookmarkedIds) {
         bookmarkedIds - pointId
     } else {

@@ -46,6 +46,15 @@ class StudyProgressTest {
     }
 
     @Test
+    fun bookmarkToggleIgnoresReviewAndOutOfRangeIds() {
+        val initial = StudyProgress(bookmarkedIds = setOf(3))
+
+        assertEquals(initial, initial.withBookmarkToggle(REVIEW_ID))
+        assertEquals(initial, initial.withBookmarkToggle(0))
+        assertEquals(initial, initial.withBookmarkToggle(40))
+    }
+
+    @Test
     fun reviewQuizDoesNotMarkADoctrinalPoint() {
         val progress = StudyProgress().withQuizResult(REVIEW_ID, passed = true, scorePercent = 100)
         assertTrue(progress.passedIds.isEmpty())

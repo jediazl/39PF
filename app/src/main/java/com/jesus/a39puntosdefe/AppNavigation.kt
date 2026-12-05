@@ -50,12 +50,15 @@ val AppNavigationSaver: Saver<AppNavigation, Any> = listSaver(
         )
     },
     restore = { values ->
-        AppNavigation(
-            destination = AppDestination.valueOf(values[0] as String),
-            pointId = values[1] as Int,
-            quizDifficulty = QuizDifficulty.valueOf(values[2] as String),
-            quizSessionId = values[3] as Int,
-            competitionSeed = values[4] as Int
-        )
+        runCatching {
+            require(values.size >= 5)
+            AppNavigation(
+                destination = AppDestination.valueOf(values[0] as String),
+                pointId = (values[1] as Int).coerceIn(0, REVIEW_ID),
+                quizDifficulty = QuizDifficulty.valueOf(values[2] as String),
+                quizSessionId = (values[3] as Int).coerceAtLeast(0),
+                competitionSeed = values[4] as Int
+            )
+        }.getOrDefault(AppNavigation())
     }
 )

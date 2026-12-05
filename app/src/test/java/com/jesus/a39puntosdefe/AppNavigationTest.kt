@@ -42,4 +42,21 @@ class AppNavigationTest {
         assertEquals(728, competition.competitionSeed)
         assertEquals(AppDestination.Home, competition.returnHome().destination)
     }
+
+    @Test
+    fun malformedSavedNavigationFallsBackToHomeInsteadOfCrashing() {
+        val restored = AppNavigationSaver.restore(listOf("not-a-destination"))
+
+        assertEquals(AppNavigation(), restored)
+    }
+
+    @Test
+    fun restoredNavigationClampsImpossibleValues() {
+        val restored = AppNavigationSaver.restore(
+            listOf(AppDestination.Reading.name, 999, QuizDifficulty.Normal.name, -4, 12)
+        )
+
+        assertEquals(REVIEW_ID, restored.pointId)
+        assertEquals(0, restored.quizSessionId)
+    }
 }
